@@ -1,0 +1,6 @@
+{
+  "appId": "com.tankwars.titan",
+  "appName": "TankWars Titan",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

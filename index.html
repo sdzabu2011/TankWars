@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Tank Wars: Titan - 4 Player Local Multiplayer 2D Tank Battle Game">
+    <title>Tank Wars: Titan</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="game-wrapper">
+        <!-- Main Game Canvas -->
+        <canvas id="gameCanvas"></canvas>
+        
+        <!-- Mini-Map Canvas (top right during gameplay) -->
+        <canvas id="miniMapCanvas" width="200" height="120" class="hidden"></canvas>
+
+        <!-- HUD Overlay (visible during gameplay) -->
+        <div id="hud-layer" class="hidden">
+            <div id="p1-hud" class="hud-box" style="--hud-color: #00d2d3;">
+                <span class="hud-label">P1</span>
+                <div class="health-bar-container">
+                    <div id="p1-hp" class="health-fill"></div>
+                </div>
+                <span id="p1-weapon" class="weapon-label">STD</span>
+                <span id="p1-shield-icon" class="shield-icon hidden">S</span>
+            </div>
+            <div id="p2-hud" class="hud-box" style="--hud-color: #ff9f43;">
+                <span class="hud-label">P2</span>
+                <div class="health-bar-container">
+                    <div id="p2-hp" class="health-fill"></div>
+                </div>
+                <span id="p2-weapon" class="weapon-label">STD</span>
+                <span id="p2-shield-icon" class="shield-icon hidden">S</span>
+            </div>
+            <div id="p3-hud" class="hud-box" style="--hud-color: #10ac84;">
+                <span class="hud-label">P3</span>
+                <div class="health-bar-container">
+                    <div id="p3-hp" class="health-fill"></div>
+                </div>
+                <span id="p3-weapon" class="weapon-label">STD</span>
+                <span id="p3-shield-icon" class="shield-icon hidden">S</span>
+            </div>
+            <div id="p4-hud" class="hud-box" style="--hud-color: #feca57;">
+                <span class="hud-label">P4</span>
+                <div class="health-bar-container">
+                    <div id="p4-hp" class="health-fill"></div>
+                </div>
+                <span id="p4-weapon" class="weapon-label">STD</span>
+                <span id="p4-shield-icon" class="shield-icon hidden">S</span>
+            </div>
+        </div>
+
+        <!-- Kill Feed (bottom left) -->
+        <div id="kill-feed" class="hidden"></div>
+
+        <!-- Wave / Round Indicator (center top) -->
+        <div id="round-indicator" class="hidden">
+            <span id="round-text">ROUND 1</span>
+        </div>
+
+        <!-- UI Layer (Menus) -->
+        <div id="ui-layer">
+
+            <!-- Main Menu -->
+            <div id="main-menu" class="glass-panel active-panel">
+                <div class="title-wrapper">
+                    <h1 class="glitch" data-text="TANK WARS">TANK WARS</h1>
+                    <p class="subtitle">TITAN EDITION</p>
+                    <p class="version-tag">v2.0 • LOCAL MULTIPLAYER • AI COMBAT</p>
+                </div>
+
+                <div class="menu-sections">
+                    <!-- Left Column: Lobby Settings -->
+                    <div class="settings-box">
+                        <h3>LOBBY SETTINGS</h3>
+                        <div class="setting-row">
+                            <label for="player-count">Active Players:</label>
+                            <select id="player-count">
+                                <option value="1">1 Player (Solo vs AI)</option>
+                                <option value="2" selected>2 Players</option>
+                                <option value="3">3 Players</option>
+                                <option value="4">4 Players (Max Chaos)</option>
+                            </select>
+                        </div>
+                        <div class="setting-row">
+                            <label for="ai-count">AI Enemies:</label>
+                            <select id="ai-count">
+                                <option value="0">0 (Pure PvP)</option>
+                                <option value="2">2 AI</option>
+                                <option value="3" selected>3 AI</option>
+                                <option value="5">5 AI (Swarm)</option>
+                                <option value="8">8 AI (Insane)</option>
+                            </select>
+                        </div>
+                        <div class="setting-row">
+                            <label for="ai-difficulty">AI Difficulty:</label>
+                            <select id="ai-difficulty">
+                                <option value="easy">Easy</option>
+                                <option value="normal" selected>Normal</option>
+                                <option value="hard">Hard</option>
+                            </select>
+                        </div>
+                        <div class="setting-row">
+                            <label for="map-style">Map Style:</label>
+                            <select id="map-style">
+                                <option value="classic" selected>Classic Arena</option>
+                                <option value="maze">Maze</option>
+                                <option value="open">Open Field</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Skin Select -->
+                    <div class="skin-selector-box">
+                        <h3>SKIN SELECT</h3>
+                        <div class="skin-grid">
+                            <div class="skin-card active" data-skin="classic">
+                                <canvas class="skin-canvas" width="50" height="50" data-skin-preview="classic"></canvas>
+                                <div class="skin-info">
+                                    <span class="skin-name">Classic</span>
+                                    <span class="skin-desc-small">Standard Military</span>
+                                </div>
+                            </div>
+                            <div class="skin-card" data-skin="neon">
+                                <canvas class="skin-canvas" width="50" height="50" data-skin-preview="neon"></canvas>
+                                <div class="skin-info">
+                                    <span class="skin-name">Neon Striker</span>
+                                    <span class="skin-desc-small">Glowing edges</span>
+                                </div>
+                            </div>
+                            <div class="skin-card" data-skin="camo">
+                                <canvas class="skin-canvas" width="50" height="50" data-skin-preview="camo"></canvas>
+                                <div class="skin-info">
+                                    <span class="skin-name">Desert Camo</span>
+                                    <span class="skin-desc-small">Stealth variant</span>
+                                </div>
+                            </div>
+                            <div class="skin-card" data-skin="cyber">
+                                <canvas class="skin-canvas" width="50" height="50" data-skin-preview="cyber"></canvas>
+                                <div class="skin-info">
+                                    <span class="skin-name">Cyberpunk</span>
+                                    <span class="skin-desc-small">Hexagonal armor</span>
+                                </div>
+                            </div>
+                            <div class="skin-card" data-skin="stealth">
+                                <canvas class="skin-canvas" width="50" height="50" data-skin-preview="stealth"></canvas>
+                                <div class="skin-info">
+                                    <span class="skin-name">Stealth Ops</span>
+                                    <span class="skin-desc-small">Dark operative</span>
+                                </div>
+                            </div>
+                            <div class="skin-card" data-skin="gold">
+                                <canvas class="skin-canvas" width="50" height="50" data-skin-preview="gold"></canvas>
+                                <div class="skin-info">
+                                    <span class="skin-name">Gold Elite</span>
+                                    <span class="skin-desc-small">Premium finish</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls Legend -->
+                <div class="controls-legend">
+                    <div class="control-item"><b>P1:</b> WASD + Space</div>
+                    <div class="control-item"><b>P2:</b> Arrows + Enter</div>
+                    <div class="control-item"><b>P3:</b> IJKL + U</div>
+                    <div class="control-item"><b>P4:</b> Numpad 8456 + 0</div>
+                    <div class="control-item highlight-text">Controllers Auto-Detected</div>
+                    <div class="control-item"><b>ESC:</b> Pause</div>
+                </div>
+
+                <button id="start-btn" class="cyber-button pulse-anim">INITIALIZE COMBAT</button>
+            </div>
+
+            <!-- Pause Menu -->
+            <div id="pause-menu" class="glass-panel hidden">
+                <h1 class="glitch" data-text="PAUSED">PAUSED</h1>
+                <p class="subtitle">Game is frozen</p>
+                <button id="resume-btn" class="cyber-button">RESUME</button>
+                <button id="quit-btn" class="cyber-button secondary-btn">QUIT TO MENU</button>
+            </div>
+
+            <!-- Game Over Menu -->
+            <div id="game-over-menu" class="glass-panel hidden">
+                <h1 id="winner-text" class="glitch" data-text="VICTORY">VICTORY</h1>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-value" id="stat-kills">0</span>
+                        <span class="stat-label">Total Kills</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="stat-shots">0</span>
+                        <span class="stat-label">Shots Fired</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="stat-time">0:00</span>
+                        <span class="stat-label">Duration</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="stat-powerups">0</span>
+                        <span class="stat-label">Power-Ups</span>
+                    </div>
+                </div>
+                <button id="restart-btn" class="cyber-button">REBOOT BATTLEFIELD</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Engine Scripts (order matters for class dependencies) -->
+    <script src="js/Config.js"></script>
+    <script src="js/Utils.js"></script>
+    <script src="js/Input.js"></script>
+    <script src="js/Physics.js"></script>
+    <script src="js/SoundEngine.js"></script>
+    <script src="js/RenderFX.js"></script>
+    <script src="js/ParticleEngine.js"></script>
+    <script src="js/PowerUps.js"></script>
+    <script src="js/Map.js"></script>
+    <script src="js/Bullet.js"></script>
+    <script src="js/Tank.js"></script>
+    <script src="js/Game.js"></script>
+</body>
+</html>

@@ -1,0 +1,590 @@
+/* ============================================================
+   Tank Wars: Titan - Premium Stylesheet
+   Full glassmorphism UI, CSS keyframe animations, dark theme
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+/* ---- Reset & Global ---- */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 500;
+    color: #e0e0e0;
+    background: #000;
+}
+
+/* ---- Game Wrapper ---- */
+#game-wrapper {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(ellipse at 50% 50%, #0a0a14 0%, #000 100%);
+}
+
+/* ---- Canvas ---- */
+canvas#gameCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #060610;
+}
+
+canvas#miniMapCanvas {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    border: 1px solid rgba(0,255,255,0.2);
+    border-radius: 4px;
+    background: rgba(0,0,0,0.5);
+    z-index: 60;
+}
+
+/* ---- UI Layer (menus) ---- */
+#ui-layer {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+}
+
+/* ---- Glass Panel (shared) ---- */
+.glass-panel {
+    background: rgba(8, 8, 16, 0.88);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(0, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 35px 45px;
+    box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.9),
+        0 0 40px rgba(0, 255, 255, 0.06) inset,
+        0 1px 0 rgba(255,255,255,0.05) inset;
+    pointer-events: auto;
+    text-align: center;
+    max-width: 900px;
+    width: 92%;
+    max-height: 90vh;
+    overflow-y: auto;
+    /* Transition: scale in/out */
+    transform: scale(0.88) translateY(20px);
+    opacity: 0;
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.glass-panel.active-panel {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ---- Scrollbar (for tall screens / small viewports) ---- */
+.glass-panel::-webkit-scrollbar { width: 4px; }
+.glass-panel::-webkit-scrollbar-track { background: transparent; }
+.glass-panel::-webkit-scrollbar-thumb { background: #00d2d3; border-radius: 2px; }
+
+/* ============================================================
+   Typography & Title
+   ============================================================ */
+.title-wrapper {
+    margin-bottom: 25px;
+}
+
+h1.glitch {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 3.8rem;
+    font-weight: 900;
+    color: #fff;
+    position: relative;
+    display: inline-block;
+    text-shadow:
+        0 0 10px rgba(0, 255, 255, 0.6),
+        0 0 30px rgba(0, 255, 255, 0.2);
+    animation: glitchFlicker 4s infinite;
+}
+
+/* Glitch pseudo-elements */
+h1.glitch::before,
+h1.glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+h1.glitch::before {
+    color: #0ff;
+    z-index: -1;
+    animation: glitchTop 3s infinite linear alternate-reverse;
+}
+
+h1.glitch::after {
+    color: #f0f;
+    z-index: -2;
+    animation: glitchBottom 2.5s infinite linear alternate-reverse;
+}
+
+@keyframes glitchTop {
+    0%, 100% { clip-path: inset(0 0 90% 0); transform: translate(0); }
+    20% { clip-path: inset(15% 0 60% 0); transform: translate(-3px, -2px); }
+    40% { clip-path: inset(50% 0 20% 0); transform: translate(3px, 2px); }
+    60% { clip-path: inset(30% 0 40% 0); transform: translate(-2px, 1px); }
+    80% { clip-path: inset(70% 0 5% 0); transform: translate(1px, -1px); }
+}
+
+@keyframes glitchBottom {
+    0%, 100% { clip-path: inset(90% 0 0 0); transform: translate(0); }
+    25% { clip-path: inset(60% 0 15% 0); transform: translate(2px, 1px); }
+    50% { clip-path: inset(20% 0 50% 0); transform: translate(-3px, -1px); }
+    75% { clip-path: inset(40% 0 30% 0); transform: translate(1px, 2px); }
+}
+
+@keyframes glitchFlicker {
+    0%, 95%, 100% { opacity: 1; }
+    96% { opacity: 0.8; }
+    97% { opacity: 1; }
+    98% { opacity: 0.6; }
+    99% { opacity: 1; }
+}
+
+.subtitle {
+    font-family: 'Orbitron', sans-serif;
+    color: #00d2d3;
+    letter-spacing: 6px;
+    font-size: 1.1rem;
+    font-weight: 400;
+    margin-top: 5px;
+}
+
+.version-tag {
+    color: #555;
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    margin-top: 5px;
+}
+
+/* ============================================================
+   Menu Sections (Settings + Skins)
+   ============================================================ */
+.menu-sections {
+    display: flex;
+    gap: 25px;
+    margin-bottom: 25px;
+    text-align: left;
+}
+
+.settings-box, .skin-selector-box {
+    flex: 1;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.04);
+}
+
+.settings-box h3, .skin-selector-box h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.85rem;
+    color: #feca57;
+    margin-bottom: 18px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(254, 202, 87, 0.2);
+    letter-spacing: 3px;
+}
+
+/* Setting Rows */
+.setting-row {
+    margin-bottom: 14px;
+}
+
+.setting-row label {
+    display: block;
+    font-size: 0.9rem;
+    color: #888;
+    margin-bottom: 4px;
+}
+
+select {
+    width: 100%;
+    padding: 10px 12px;
+    background: #0c0c14;
+    color: #ddd;
+    border: 1px solid rgba(0, 210, 211, 0.3);
+    border-radius: 5px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2300d2d3' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+}
+
+select:focus {
+    border-color: #00d2d3;
+    box-shadow: 0 0 10px rgba(0,210,211,0.15);
+}
+
+/* ============================================================
+   Skin Grid
+   ============================================================ */
+.skin-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.skin-card {
+    background: rgba(15, 15, 25, 0.8);
+    border: 2px solid transparent;
+    border-radius: 8px;
+    padding: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.25s ease;
+}
+
+.skin-card:hover {
+    background: rgba(25, 25, 40, 0.9);
+    border-color: rgba(0,210,211,0.2);
+    transform: translateY(-2px);
+}
+
+.skin-card.active {
+    border-color: #00d2d3;
+    background: rgba(0, 210, 211, 0.08);
+    box-shadow: 0 0 20px rgba(0, 210, 211, 0.15);
+}
+
+.skin-canvas {
+    border-radius: 4px;
+    background: transparent;
+    flex-shrink: 0;
+}
+
+.skin-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.skin-name {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #fff;
+}
+
+.skin-desc-small {
+    font-size: 0.75rem;
+    color: #666;
+}
+
+/* ============================================================
+   Controls Legend
+   ============================================================ */
+.controls-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 20px;
+    font-size: 0.85rem;
+    background: rgba(255,255,255,0.02);
+    padding: 12px 20px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    color: #777;
+    border: 1px solid rgba(255,255,255,0.03);
+}
+
+.control-item b {
+    color: #aaa;
+}
+
+.highlight-text {
+    color: #ff9f43;
+    font-weight: 700;
+}
+
+/* ============================================================
+   Cyber Button
+   ============================================================ */
+.cyber-button {
+    font-family: 'Orbitron', sans-serif;
+    background: transparent;
+    color: #00d2d3;
+    border: 2px solid #00d2d3;
+    padding: 14px 40px;
+    font-size: 1.3rem;
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    border-radius: 6px;
+    box-shadow: 0 0 15px rgba(0, 210, 211, 0.08) inset;
+    transition: all 0.3s ease;
+    display: inline-block;
+    margin: 5px;
+}
+
+.cyber-button::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0,210,211,0.15), transparent);
+    transition: left 0.5s;
+}
+
+.cyber-button:hover {
+    background: rgba(0,210,211,0.12);
+    color: #fff;
+    box-shadow:
+        0 0 20px rgba(0, 210, 211, 0.3),
+        0 0 40px rgba(0, 210, 211, 0.15) inset;
+    transform: scale(1.03);
+    text-shadow: 0 0 8px rgba(0,210,211,0.6);
+}
+
+.cyber-button:hover::before {
+    left: 100%;
+}
+
+.cyber-button:active {
+    transform: scale(0.98);
+}
+
+.secondary-btn {
+    border-color: #555;
+    color: #888;
+}
+
+.secondary-btn:hover {
+    border-color: #ee5253;
+    color: #ee5253;
+    background: rgba(238,82,83,0.1);
+    box-shadow: 0 0 15px rgba(238,82,83,0.2);
+}
+
+/* Pulse animation for start button */
+.pulse-anim {
+    animation: pulseGlow 2.5s infinite;
+}
+
+@keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 15px rgba(0,210,211,0.08) inset; }
+    50% { box-shadow: 0 0 25px rgba(0,210,211,0.25) inset, 0 0 15px rgba(0,210,211,0.15); }
+}
+
+/* ============================================================
+   HUD System
+   ============================================================ */
+#hud-layer {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    right: 230px; /* space for mini-map */
+    display: flex;
+    justify-content: flex-start;
+    gap: 15px;
+    pointer-events: none;
+    z-index: 50;
+}
+
+.hud-box {
+    background: rgba(5,5,10,0.75);
+    border: 1px solid var(--hud-color, rgba(255,255,255,0.1));
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-family: 'Orbitron', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+    font-size: 0.85rem;
+    color: var(--hud-color, #fff);
+    backdrop-filter: blur(4px);
+    animation: hudSlideIn 0.5s ease forwards;
+}
+
+.hud-label {
+    font-weight: 900;
+    width: 24px;
+}
+
+.health-bar-container {
+    width: 90px;
+    height: 10px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+.health-fill {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #10ac84, #1dd1a1);
+    transition: width 0.25s ease, background-color 0.25s ease;
+    border-radius: 5px;
+}
+
+.weapon-label {
+    font-size: 0.7rem;
+    background: rgba(255,255,255,0.05);
+    padding: 2px 6px;
+    border-radius: 3px;
+    color: #aaa;
+    letter-spacing: 1px;
+}
+
+.shield-icon {
+    color: #00d2d3;
+    font-weight: 900;
+    font-size: 0.8rem;
+    text-shadow: 0 0 6px rgba(0,210,211,0.5);
+}
+
+@keyframes hudSlideIn {
+    from { transform: translateY(-20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* ============================================================
+   Kill Feed
+   ============================================================ */
+#kill-feed {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    z-index: 60;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.kill-entry {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    background: rgba(0,0,0,0.6);
+    padding: 5px 12px;
+    border-radius: 4px;
+    border-left: 3px solid #ee5253;
+    color: #ccc;
+    animation: killFadeIn 0.3s ease;
+}
+
+@keyframes killFadeIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+/* ============================================================
+   Round Indicator
+   ============================================================ */
+#round-indicator {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 80;
+    pointer-events: none;
+}
+
+#round-text {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 0 30px rgba(0,255,255,0.6);
+    animation: roundFlash 2s ease forwards;
+}
+
+@keyframes roundFlash {
+    0% { opacity: 0; transform: scale(0.5); }
+    30% { opacity: 1; transform: scale(1.1); }
+    70% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.2); }
+}
+
+/* ============================================================
+   Game Over Stats
+   ============================================================ */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin: 25px 0;
+}
+
+.stat-item {
+    background: rgba(0,0,0,0.3);
+    padding: 15px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.stat-value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: #00d2d3;
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    color: #666;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 850px) {
+    .menu-sections { flex-direction: column; }
+    h1.glitch { font-size: 2.5rem; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .controls-legend { font-size: 0.75rem; }
+    #hud-layer { right: 15px; flex-wrap: wrap; }
+}
+
+@media (max-width: 500px) {
+    .glass-panel { padding: 20px; }
+    h1.glitch { font-size: 2rem; }
+    .cyber-button { font-size: 1rem; padding: 10px 25px; }
+    .skin-grid { grid-template-columns: 1fr; }
+}
